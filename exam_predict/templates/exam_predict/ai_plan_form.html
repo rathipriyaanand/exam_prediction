@@ -1,0 +1,161 @@
+{% extends 'exam_predict/base.html' %}
+
+{% block title %}AI Prep Plan Form - Exam Predict{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- User Info Banner -->
+        <div class="card bg-dark text-white p-4 mb-4 border-0 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold mb-1">{{ user.username }}'s AI Prep Planner</h4>
+                    <p class="mb-0 small opacity-75">Target: {{ user.target_exam }}</p>
+                </div>
+                <span class="badge badge-{{ user.category }} py-2 px-3">{{ user.category|title }} Mode</span>
+            </div>
+        </div>
+
+        <form method="post" id="aiPlanForm">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="alert alert-danger shadow-sm mb-4">
+                <strong>Please correct the following errors:</strong>
+                <ul class="mb-0 mt-2">
+                    {% for field, errors in form.errors.items %}
+                        {% for error in errors %}<li>{{ field|title }}: {{ error }}</li>{% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Section 1: Basic Information -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-primary bg-opacity-10 border-0 py-3 d-flex align-items-center gap-3">
+                    <span class="badge bg-primary rounded-circle px-2 py-1">1</span>
+                    <h5 class="fw-bold mb-0 text-primary">Basic Information</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label small fw-bold">Full Name</label>{{ form.name }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Age</label>{{ form.age }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Attempt Status</label>{{ form.attempt_status }}</div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Highest Qualification</label>{{ form.qualification }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Current Status</label>{{ form.current_status }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Exam Name</label>{{ form.exam_name }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Study Habits -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-success bg-opacity-10 border-0 py-3 d-flex align-items-center gap-3">
+                    <span class="badge bg-success rounded-circle px-2 py-1">2</span>
+                    <h5 class="fw-bold mb-0 text-success">Study Habits</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label small fw-bold">Study Hours/Day</label>{{ form.study_hours }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Days/Week</label>{{ form.study_days }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Coaching Taken?</label>{{ form.coaching_taken }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Method</label>{{ form.study_method }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Online Courses</label>{{ form.online_courses }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Target Score</label>{{ form.target_score }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Academic & Practice Performance -->
+            <div class="card border-0 shadow-sm mb-4" id="performanceSection">
+                <div class="card-header bg-info bg-opacity-10 border-0 py-3 d-flex align-items-center gap-3">
+                    <span class="badge bg-info rounded-circle px-2 py-1">3</span>
+                    <h5 class="fw-bold mb-0 text-info">Academic & Practice Performance</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-3"><label class="form-label small fw-bold">Prev. Attempts</label>{{ form.prev_attempts }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Mock Score</label>{{ form.mock_score }}</div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Prev. Score/Rank</label>{{ form.prev_score }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Quant</label>{{ form.score_quant }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">Reasoning</label>{{ form.score_reasoning }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">GK/GA</label>{{ form.score_gk }}</div>
+                        <div class="col-md-3"><label class="form-label small fw-bold">English</label>{{ form.score_english }}</div>
+                        <div class="col-12"><label class="form-label small fw-bold">Practice Completion (%)</label>{{ form.practice_completion }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Psychology & Strategy -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-warning bg-opacity-10 border-0 py-3 d-flex align-items-center gap-3">
+                    <span class="badge bg-warning rounded-circle px-2 py-1">4</span>
+                    <h5 class="fw-bold mb-0 text-warning">Psychology & Strategy</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label small fw-bold">Concentration</label>{{ form.concentration }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Confidence</label>{{ form.confidence }}</div>
+                        <div class="col-md-4"><label class="form-label small fw-bold">Stress Level</label>{{ form.stress_level }}</div>
+                        <div class="col-md-12"><label class="form-label small fw-bold">Daily Revision Time</label>{{ form.revision_time }}</div>
+                        <div class="col-12"><label class="form-label small fw-bold">What are your weak subjects?</label>{{ form.weak_subjects }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Resources -->
+            <div class="card border-0 shadow-sm mb-5">
+                <div class="card-header bg-secondary bg-opacity-10 border-0 py-3 d-flex align-items-center gap-3">
+                    <span class="badge bg-secondary rounded-circle px-2 py-1">5</span>
+                    <h5 class="fw-bold mb-0 text-secondary">Resources & Platforms</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label small fw-bold">Newspaper Reading</label>{{ form.newspaper }}</div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Current Affairs Prep</label>{{ form.current_affairs }}</div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Main Study Materials</label>{{ form.materials }}</div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Online Platforms Used</label>{{ form.online_platforms }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid mb-5">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm" id="submitBtn">
+                    <span class="spinner-border spinner-border-sm d-none" id="loader"></span>
+                    <span id="btnText">✨ Generate Personalized AI Plan</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const attemptStatus = document.getElementById('id_attempt_status');
+        const performanceSection = document.getElementById('performanceSection');
+        const form = document.getElementById('aiPlanForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loader = document.getElementById('loader');
+        const btnText = document.getElementById('btnText');
+
+        function togglePerformance() {
+            if (attemptStatus.value === 'fresher') {
+                performanceSection.classList.add('d-none');
+            } else {
+                performanceSection.classList.remove('d-none');
+            }
+        }
+
+        attemptStatus.addEventListener('change', togglePerformance);
+        togglePerformance();
+
+        form.addEventListener('submit', function() {
+            submitBtn.disabled = true;
+            loader.classList.remove('d-none');
+            btnText.innerText = 'Analyzing & Generating Plan...';
+        });
+    });
+</script>
+{% endblock %}

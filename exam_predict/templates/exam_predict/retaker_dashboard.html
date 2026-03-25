@@ -1,0 +1,154 @@
+{% extends 'exam_predict/base.html' %}
+
+{% block title %}Retaker Dashboard - Exam Predict{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Hero Card -->
+    <div class="col-12">
+        <div class="card bg-warning text-dark p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);">
+            <h1 class="fw-bold mb-2">Welcome Back, {{ user.username }}! 🔥</h1>
+            <p class="mb-0 opacity-75">Your experience is your greatest asset. Let's turn past challenges into future victories.</p>
+        </div>
+    </div>
+
+    <!-- Mindset Reset Banner -->
+    <div class="col-12">
+        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-3">
+            <span class="fs-4">💡</span>
+            <div>
+                <strong class="d-block">Mindset Reset:</strong>
+                <span class="small">Focus on quality over quantity. Analyze one mock and fix the logic rather than doing three mocks without analysis.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">Consistency Score</small>
+            <h3 class="fw-bold mb-0 text-warning">{{ avg_score }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">Gaps Identified</small>
+            <h3 class="fw-bold mb-0">{{ weak_areas|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">AI Insights</small>
+            <h3 class="fw-bold mb-0 text-primary">{{ ai_plan_count }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">Total Attempts</small>
+            <h3 class="fw-bold mb-0 text-danger">{{ total_logs }}</h3>
+        </div>
+    </div>
+
+    <!-- Strategy Cards -->
+    <div class="col-lg-8">
+        <h5 class="fw-bold mb-3">Comeback Strategy</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card p-4 border-0 shadow-sm bg-white h-100">
+                    <h6 class="fw-bold text-primary">Unlearn & Relearn</h6>
+                    <p class="small text-muted">Identify shortcut habits that might be leading to errors in the final 10% of marks.</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-4 border-0 shadow-sm bg-white h-100">
+                    <h6 class="fw-bold text-success">Sectional Dominance</h6>
+                    <p class="small text-muted">Master your strong areas so well that they compensate for unpredictable paper patterns.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Log -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Experience Log</h5>
+                <button class="btn btn-warning btn-sm" data-bs-toggle="collapse" data-bs-target="#logForm">Analyze Attempt</button>
+            </div>
+            
+            <div class="collapse p-3" id="logForm">
+                <form action="{% url 'exam_predict:log_performance' %}" method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">{{ log_form.subject }}</div>
+                        <div class="col-md-3">{{ log_form.score }}</div>
+                        <div class="col-md-3">{{ log_form.total_marks }}</div>
+                        <div class="col-md-6">{{ log_form.date_taken }}</div>
+                        <div class="col-md-12">{{ log_form.feedback }}</div>
+                        <div class="col-12"><button type="submit" class="btn btn-warning w-100">Log Analysis</button></div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive p-3">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Accuracy</th>
+                            <th>Critical Feedback</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td class="fw-bold">{{ log.subject }}</td>
+                            <td>{{ log.percentage|floatformat:1 }}%</td>
+                            <td class="small">{{ log.feedback|default:"No feedback recorded." }}</td>
+                            <td>
+                                <form action="{% url 'exam_predict:delete_log' log.pk %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link text-danger p-0 pt-1">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4">No analysis logged. Start your comeback today.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <div class="card p-4 border-0 shadow-sm mb-4">
+            <h5 class="fw-bold mb-3">Priority Subjects</h5>
+            {% for area in weak_areas %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small fw-medium">{{ area }}</span>
+                        <span class="small text-warning">Retake Focus</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-warning" style="width: 60%"></div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="small text-muted">All targets on track.</p>
+            {% endfor %}
+        </div>
+        
+        <div class="card p-4 border-0 shadow-sm bg-dark text-white">
+            <h5 class="fw-bold mb-3 small text-uppercase text-warning">Latest AI Insight</h5>
+            {% if latest_ai_plan %}
+                <p class="small opacity-75">{{ latest_ai_plan.generated_plan|truncatewords:20 }}</p>
+                <a href="{% url 'exam_predict:generate_ai_plan' %}" class="btn btn-warning btn-sm w-100">Review Full Plan</a>
+            {% else %}
+                <p class="small opacity-75">No AI plan found. Tailor your strategy.</p>
+                <a href="{% url 'exam_predict:generate_ai_plan' %}" class="btn btn-warning btn-sm w-100">✨ Create Plan</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

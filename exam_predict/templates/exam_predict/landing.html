@@ -1,0 +1,51 @@
+{% extends 'exam_predict/base.html' %}
+
+{% block title %}Welcome - Exam Predict{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+            <h1 class="display-4 fw-bold mb-4">Crush Indian Competitive Exams with <span class="text-primary">AI-Powered Insights</span></h1>
+            <p class="lead text-muted mb-4">Personalized study plans, performance tracking, and data-driven feedback tailored for Freshers, Active Preparers, and Retakers.</p>
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-start">
+                <a href="{% url 'exam_predict:register' %}" class="btn btn-primary btn-lg px-4 me-sm-3">Get Started Free</a>
+                <a href="{% url 'exam_predict:login' %}" class="btn btn-outline-secondary btn-lg px-4">Login to Dashboard</a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <img src="https://img.freepik.com/free-vector/online-certification-illustration_23-2148575510.jpg" alt="Edu Illustration" class="img-fluid rounded-4 shadow">
+        </div>
+    </div>
+
+    <div class="row g-4 py-5 mt-5">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm text-center">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle p-3 d-inline-block mx-auto mb-3">
+                    <span class="fs-4">🌱</span>
+                </div>
+                <h3 class="fw-bold">For Freshers</h3>
+                <p class="text-muted">Start your journey with structured guidance and step-by-step preparation roadmaps.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm text-center">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-3 d-inline-block mx-auto mb-3">
+                    <span class="fs-4">🚀</span>
+                </div>
+                <h3 class="fw-bold">For Active Preparers</h3>
+                <p class="text-muted">Optimize your routine with performance analytics and tactical subject-wise focus.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm text-center">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-3 d-inline-block mx-auto mb-3">
+                    <span class="fs-4">🔥</span>
+                </div>
+                <h3 class="fw-bold">For Retakers</h3>
+                <p class="text-muted">Analyze past gaps and build a comeback strategy with confidence-boosting AI plans.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

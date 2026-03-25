@@ -1,0 +1,166 @@
+{% extends 'exam_predict/base.html' %}
+
+{% block title %}Fresher Dashboard - Exam Predict{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Hero Card -->
+    <div class="col-12">
+        <div class="card bg-success text-white p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+            <h1 class="fw-bold mb-2">Welcome, {{ user.username }}! 🌱</h1>
+            <p class="mb-0 opacity-75">Your journey to cracking {{ user.target_exam }} starts here. Let's build a strong foundation.</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">Avg Score</small>
+            <h3 class="fw-bold mb-0 text-success">{{ avg_score }}%</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">Tests Logged</small>
+            <h3 class="fw-bold mb-0">{{ total_logs }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">Weak Areas</small>
+            <h3 class="fw-bold mb-0 text-danger">{{ weak_areas|length }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card p-3 border-0 shadow-sm">
+            <small class="text-muted d-block mb-1">AI Plans</small>
+            <h3 class="fw-bold mb-0 text-primary">{{ ai_plan_count }}</h3>
+        </div>
+    </div>
+
+    <!-- Getting Started Guide -->
+    <div class="col-lg-8">
+        <div class="card p-4 border-0 shadow-sm">
+            <h5 class="fw-bold mb-4">4-Step Quick Start Guide</h5>
+            <div class="row g-4">
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="bg-primary text-white rounded-circle px-3 py-2 fw-bold">1</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Set Target</h6>
+                            <p class="small text-muted mb-0">Define your goals for {{ user.target_exam }}.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="bg-primary text-white rounded-circle px-3 py-2 fw-bold">2</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">AI Prep Plan</h6>
+                            <p class="small text-muted mb-0">Generate your first AI-powered schedule.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="bg-primary text-white rounded-circle px-3 py-2 fw-bold">3</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Log Practice</h6>
+                            <p class="small text-muted mb-0">Log your mock scores daily to track growth.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="bg-primary text-white rounded-circle px-3 py-2 fw-bold">4</div>
+                        <div>
+                            <h6 class="fw-bold mb-1">Analyze Gaps</h6>
+                            <p class="small text-muted mb-0">Check weak subjects every week.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Logs -->
+        <div class="card mt-4 border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Performance History</h5>
+                <button class="btn btn-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#logForm">Add Log</button>
+            </div>
+            
+            <div class="collapse p-3" id="logForm">
+                <form action="{% url 'exam_predict:log_performance' %}" method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">{{ log_form.subject }}</div>
+                        <div class="col-md-3">{{ log_form.score }}</div>
+                        <div class="col-md-3">{{ log_form.total_marks }}</div>
+                        <div class="col-md-6">{{ log_form.date_taken }}</div>
+                        <div class="col-md-6">{{ log_form.feedback }}</div>
+                        <div class="col-12"><button type="submit" class="btn btn-success w-100">Save Log</button></div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive p-3">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Score</th>
+                            <th>Progress</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td class="fw-bold">{{ log.subject }}</td>
+                            <td>{{ log.score }}/{{ log.total_marks }}</td>
+                            <td style="width: 30%">
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" style="width: {{ log.percentage }}%"></div>
+                                </div>
+                            </td>
+                            <td>{{ log.date_taken|date:"d M" }}</td>
+                            <td>
+                                <form action="{% url 'exam_predict:delete_log' log.pk %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-link text-danger p-0 pt-1">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No logs yet. Take your first mock test!</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        {% if latest_ai_plan %}
+        <div class="card p-4 border-0 shadow-sm mb-4">
+            <h5 class="fw-bold mb-3">Latest AI Plan</h5>
+            <div class="p-3 bg-light rounded-3 mb-3">
+                <small class="text-muted">{{ latest_ai_plan.created_at|date:"D d M Y" }}</small>
+                <div class="mt-2 text-truncate-3 small">
+                    {{ latest_ai_plan.generated_plan|truncatewords:30 }}
+                </div>
+            </div>
+            <a href="{% url 'exam_predict:generate_ai_plan' %}" class="btn btn-outline-primary btn-sm w-100">View Full Plan</a>
+        </div>
+        {% else %}
+        <div class="card p-4 border-0 shadow-sm mb-4 text-center">
+            <h5 class="fw-bold mb-2">No AI Plan Yet</h5>
+            <p class="small text-muted">Generate a personalized study roadmap now!</p>
+            <a href="{% url 'exam_predict:generate_ai_plan' %}" class="btn btn-primary btn-sm">✨ Generate Plan</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
